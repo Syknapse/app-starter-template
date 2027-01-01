@@ -106,13 +106,17 @@ step "1. The project"
 if gcloud projects describe "$PROJECT" >/dev/null 2>&1; then
   ok "Project $PROJECT already exists"
 else
-  gcloud projects create "$PROJECT" --name "$NAME" >/dev/null 2>/tmp/setup-error \
+  # No --name: Google allows only a few characters there. The app's name goes on the web app.
+  gcloud projects create "$PROJECT" >/dev/null 2>/tmp/setup-error \
     || { cat /tmp/setup-error; fail "Couldn't create the project"; }
   ok "Created project $PROJECT (free Spark plan, no billing)"
 fi
 gcloud config set project "$PROJECT" >/dev/null 2>&1
-NUMBER=$(gcloud projects describe "$PROJECT" --format 'value(projectNumber)')
-if [ -n "$(gcloud billing projects describe "$PROJECT" --format 'value(billingAccountName)' 2>/dev/null)" ]; then
+NUMBER=$(gcloud projects describe "$PROJECT" --format 'value(projectNumber)') \
+  || fail "Couldn't read the project"
+if ! BILLING=$(gcloud billing projects describe "$PROJECT" --format 'value(billingAccountName)' 2>/dev/null); then
+  warn "Couldn't check billing. The app is meant for the free plan: make sure the project has no billing account."
+elif [ -n "$BILLING" ]; then
   warn "This project has a billing account. The app is meant for the free plan: remove billing in the console to be sure no bill is possible."
 fi
 
@@ -142,7 +146,8 @@ else
 fi
 
 step "3. The web app and Google sign-in"
-apps=$(api GET "https://firebase.googleapis.com/v1beta1/projects/$PROJECT/webApps")
+apps=$(api GET "https://firebase.googleapis.com/v1beta1/projects/$PROJECT/webApps") \
+  || fail "Couldn't read the web apps"
 APP_ID=$(jq -r '.apps[0].appId // empty' <<<"$apps")
 if [ -n "$APP_ID" ]; then
   ok "Web app already registered"
@@ -212,15 +217,22 @@ if ! gcloud iam workload-identity-pools describe "$POOL" --location global >/dev
     || fail "Couldn't create the GitHub connection"
 fi
 CONDITION="assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID' && assertion.job_workflow_ref == '$REPO/.github/workflows/deploy.yml@refs/heads/main' && assertion.event_name == 'workflow_run' && assertion.ref == 'refs/heads/main'"
-if ! gcloud iam workload-identity-pools providers describe "$PROVIDER" --location global \
+# Short subject (Google allows 127 bytes), and the repository by ID, which survives a rename.
+MAPPING="google.subject=assertion.repository_id+':'+assertion.ref,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref"
+if gcloud iam workload-identity-pools providers describe "$PROVIDER" --location global \
   --workload-identity-pool "$POOL" >/dev/null 2>&1; then
+  # Run again (a renamed repository, a wrong value the first time): brought up to date.
+  retry gcloud iam workload-identity-pools providers update-oidc "$PROVIDER" --location global \
+    --workload-identity-pool "$POOL" --attribute-mapping "$MAPPING" \
+    --attribute-condition "$CONDITION" || fail "Couldn't update the GitHub connection"
+else
   retry gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" --location global \
     --workload-identity-pool "$POOL" --issuer-uri https://token.actions.githubusercontent.com \
-    --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-    --attribute-condition "$CONDITION" || fail "Couldn't create the GitHub connection"
+    --attribute-mapping "$MAPPING" --attribute-condition "$CONDITION" \
+    || fail "Couldn't create the GitHub connection"
 fi
 retry gcloud iam service-accounts add-iam-policy-binding "$SA" --role roles/iam.workloadIdentityUser \
-  --member "principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository/$REPO" \
+  --member "principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/$REPO_ID" \
   || fail "Couldn't let GitHub use the deploy account"
 ok "Only $REPO's Deploy workflow, on main, may deploy"
 

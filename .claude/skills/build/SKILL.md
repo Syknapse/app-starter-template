@@ -38,7 +38,7 @@ Follow the cycle in `docs/workflow.md`. In short:
 1. Build, with tests where a bug would hurt. Check a new test by breaking the code and seeing it fail. A look or
    layout change gets no test.
 1. Update the step's row in `docs/plan.md`, and any doc the change affects, in the same pull request. Bump the
-   version if the project does.
+   version in `package.json`.
 1. Run the project's checks from `CLAUDE.md` before every commit. Push, and open a draft pull request using the
    structure below.
 1. **Simplify:** reread the diff and remove anything more complex than it needs to be.
@@ -54,7 +54,9 @@ Follow the cycle in `docs/workflow.md`. In short:
    (a throwaway browser test that takes screenshots works well: see `e2e/helpers.ts`), with varied made-up data.
    Console clean, no outside requests. Look at every screenshot before merging.
 1. Fill the Reviews section. Wait for CI on the final commit using a pull-request activity subscription if the
-   environment offers one, or a watching command (`gh pr checks --watch`). Never sleep in a loop. Then mark the pull
+   environment offers one, or by checking the check runs through `gh api` now and then. Never sleep in a loop. Use
+   `gh api` (REST) for pull requests: GraphQL commands such as `gh pr create` or `gh pr merge` are refused in Claude
+   Code on the web. Then mark the pull
    request ready.
 1. **Merge** as `CLAUDE.md` allows, squashed. Stop and ask the owner first (see "Stopping") when the change:
    - deletes or rewrites saved data, or loosens the security rules;

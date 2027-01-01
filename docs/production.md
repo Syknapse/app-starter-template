@@ -31,8 +31,8 @@ apps. The browser tests run the app under the same policy.
 ## When something breaks
 
 - **A deploy failed:** read the Deploy run's log in the repository's Actions tab. A failure at the Google sign-in
-  step means the deploy credential or the project settings changed: run the setup script again, which checks and
-  repairs each part.
+  step means the deploy credential or the project settings changed: run the setup script again (`/setup` gives
+  the command), which checks each part and brings the GitHub connection up to date, after a repository rename too.
 - **Sign-in fails on the live app:** check the Firebase console → Authentication → Sign-in method (Google on) and
   Settings → Authorized domains (`{{project ID}}.web.app`).
 - **A limit was reached:** the Firebase console → Usage shows which. Spark pauses until the next day; nothing is

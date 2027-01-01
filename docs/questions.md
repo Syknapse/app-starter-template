@@ -4,8 +4,8 @@ Open questions only. An answered question moves to [decisions.md](decisions.md) 
 
 ## Next to discuss
 
-1. {{Question}}. {{What would settle it, and the recommendation if there is one.}}
+None yet.
 
 ## Later
 
-- {{Question parked for later}}. {{What would settle it.}}
+None yet.

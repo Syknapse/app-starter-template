@@ -48,3 +48,10 @@ For the curious, or for a developer helping you:
 Your data lives in your own Firebase project, under your Google account. Claude works only against a local copy with
 made-up test data, never your real data, and never handles passwords or keys. The app sends nothing to anyone else:
 no analytics, no tracking.
+
+## Maintaining this template
+
+`/setup` downloads `setup/google-cloud.sh` from this repository at the tag `setup-v1`, and runs it only if it matches
+the copy in the person's own repository byte for byte. So any change to the script needs, in the same pull request, a
+new tag name (`setup-v2`) in `.claude/skills/setup/SKILL.md`, and that tag created on the merged commit. Copies made
+earlier keep working with the old tag.

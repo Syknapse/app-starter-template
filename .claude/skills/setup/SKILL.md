@@ -20,6 +20,8 @@ things by hand (paste one command into Google Cloud Shell, and paste its result 
 1. Check `.github/workflows/deploy.yml` and `ci.yml` exist. If not, stop: the copy is incomplete. Tell the owner to
    make a fresh copy with "Use this template".
 1. Run `npm ci`. Setup works without Java, but if `java -version` fails, the rules tests run only in CI.
+1. Use `gh api` (GitHub's REST API) for pull requests and checks: in Claude Code on the web, `gh` commands that use
+   GraphQL (`gh pr create`, `gh pr checks`, `gh pr merge`) are refused.
 
 ## 1. Welcome
 
@@ -78,22 +80,27 @@ Commit, but don't open the pull request yet.
    - The project ID is taken: choose another suffix and give the command again.
    - Too many projects on the account: they delete one they don't use at
      <https://console.cloud.google.com/cloud-resource-manager>, or ask Google for more.
-   - `sha256sum` says FAILED: the template's script changed since this copy was made. Tell them to stop, and open
-     an issue for yourself. Never ask them to run a script whose hash doesn't match.
+   - `sha256sum` says FAILED: the template's script no longer matches this copy. Never ask them to run a script whose
+     hash doesn't match. Tell them plainly that the template changed, and that the simplest fix is a fresh copy of
+     the template (their copy has nothing of theirs yet besides what you just set).
 
 ## 4. Connect and publish
 
 1. Check the pasted result: `setup: "done"`, a `projectId` matching yours, a numeric `projectNumber`, `apiKey` and
-   `appId`. These aren't secrets: every Firebase web app ships them to the browser, and the security rules are the
+   `appId`. Compare `account` with the owner's email, ignoring capitals. If they differ, the project belongs to
+   another of their Google accounts: they couldn't open its console pages. Explain, and ask whether to keep it or to
+   run the command again signed in to the right account (in Cloud Shell, their picture at the top right → switch
+   account), with a new project ID. These aren't secrets: every Firebase web app ships them to the browser, and the security rules are the
    lock. Put them in `app.config.json` under `firebase` as `projectId`, `projectNumber`, `apiKey` and `appId`.
 1. If `signIn` is `manual`, give them two steps before going on:
    1. <https://console.firebase.google.com/project/PROJECT_ID/authentication/providers>: Get started if asked, then
       Google → Enable → choose their email as the support email → Save.
    1. <https://console.firebase.google.com/project/PROJECT_ID/authentication/settings>: under Authorized domains,
       delete `localhost`.
-1. Fill `{{project ID}}` in `docs/production.md`. Commit, push, and open the pull request "Set up APP NAME". Wait for
-   CI, then merge it: the owner asked for setup, so this pull request needs no further approval, even though it sets
-   the owner in the rules. Say that merging publishes the app.
+1. Fill `{{project ID}}` in `docs/production.md`. Commit, push, and open the pull request "Set up APP NAME", not as a
+   draft. Wait for CI, then merge it (squash). The owner asked for setup, so this pull request is the exception to
+   the usual cycle: no issue, no review, no version bump, and no further approval, even though it sets the owner in
+   the rules and the deploy settings. Say that merging publishes the app.
 1. Wait for the Deploy workflow's run on `main` to finish. If it fails, read the log, and see "When something breaks"
    in `docs/production.md`.
 
