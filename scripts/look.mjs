@@ -3,10 +3,13 @@
 // Requests outside localhost are blocked, not just listed, so the page can only reach
 // the local app and emulators.
 // Usage: node scripts/look.mjs [url] [screenshot path]   (start the app first: npm run dev)
+import { existsSync } from 'node:fs'
 import { chromium, devices } from '@playwright/test'
 
 const [url = 'http://localhost:5173', out = 'look.png'] = process.argv.slice(2)
-const browser = await chromium.launch()
+// Claude's cloud sessions: their own Chromium, whatever the Playwright version.
+const cloud = '/opt/pw-browsers/chromium'
+const browser = await chromium.launch({ executablePath: existsSync(cloud) ? cloud : undefined })
 const context = await browser.newContext({ ...devices['Pixel 7'] })
 const page = await context.newPage()
 const log = []

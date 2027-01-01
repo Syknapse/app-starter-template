@@ -3,7 +3,7 @@
 //   npm run icons
 // Run it after changing the name or the colour, and commit the files. Uses the Chromium
 // that comes with Playwright to draw them.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
 const config = JSON.parse(readFileSync('app.config.json', 'utf8')) as {
@@ -29,7 +29,9 @@ const icons = [
   { file: 'apple-touch-icon.png', size: 180, svg: svg(180, { rounded: false }) },
 ]
 
-const browser = await chromium.launch()
+// Claude's cloud sessions: their own Chromium, whatever the Playwright version.
+const cloud = '/opt/pw-browsers/chromium'
+const browser = await chromium.launch({ executablePath: existsSync(cloud) ? cloud : undefined })
 const page = await browser.newPage()
 for (const icon of icons) {
   await page.setViewportSize({ width: icon.size, height: icon.size })
