@@ -30,14 +30,10 @@ function hostingHeaders(mode: string): Record<string, string> {
   return headers
 }
 
-const { version } = JSON.parse(
-  readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
-) as { version: string }
-
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react(), appConfig(), serviceWorker()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   preview: { headers: hostingHeaders(mode) },
 }))

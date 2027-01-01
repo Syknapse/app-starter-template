@@ -55,7 +55,7 @@
         ]
       },
       {
-        "regex": "^/notes/[A-Za-z0-9_-]{1,128}$",
+        "source": "**/!(*.*)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -75,7 +75,7 @@
     ],
     "rewrites": [
       {
-        "regex": "^/notes/[A-Za-z0-9_-]{1,128}$",
+        "source": "**/!(*.*)",
         "destination": "/index.html"
       }
     ]

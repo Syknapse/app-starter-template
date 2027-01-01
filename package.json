@@ -1,10 +1,10 @@
 {
   "name": "app",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=24.15"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "firebase emulators:exec --project demo-app --only firestore,auth --ui \"vite\"",
@@ -19,15 +19,7 @@
     "test:rules": "firebase emulators:exec --project demo-app --only firestore \"vitest run --project emulator\"",
     "test:e2e": "playwright test",
     "icons": "node scripts/icons.ts",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:rules && npm run build && npm run test:e2e",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "oxlint --deny-warnings --fix",
-      "prettier --write"
-    ],
-    "!(*.{ts,tsx})": "prettier --write --ignore-unknown"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:rules && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "firebase": "^13.5.1",
@@ -38,13 +30,11 @@
     "@firebase/rules-unit-testing": "^6.0.0",
     "@fontsource-variable/inter": "^6.0.3",
     "@playwright/test": "^1.66.1",
-    "@types/node": "^24.19.5",
+    "@types/node": "^22.19.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "firebase-tools": "^15.40.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.1",
     "oxlint": "^1.100.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",

@@ -1,7 +1,8 @@
 // New versions of the app. The browser checks for one each time the app starts; coming
 // back to the app checks again if the last check was over a day ago. A new version
-// downloads in the background and waits; the menu's Update button switches to it.
-// Never automatic: the person chooses when, so nothing they're doing is interrupted.
+// downloads in the background and waits. It switches in by itself when the app opens or
+// comes back to the screen with nothing open, so nothing in progress is interrupted; the
+// menu's Update button switches to it at once. Unsynced changes stay on the device.
 import { useEffect, useRef, useState } from 'react'
 import { reloadWithoutAsking } from '@/ui/useLeaveGuard.ts'
 
@@ -32,11 +33,18 @@ function noteCheck(now: number) {
   }
 }
 
-/** `ready` once a new version has downloaded; `apply` reloads into it. */
-export function useUpdate() {
+/**
+ * `ready` once a new version has downloaded; `apply` reloads into it. `idle`: nothing is
+ * open, so the switch can happen by itself when the app opens or comes back.
+ */
+export function useUpdate(idle: boolean) {
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null)
-  // The worker on offer now, for apply after a question: the render's may be stale.
+  // The worker on offer now: the render's may be stale.
   const offered = useRef<ServiceWorker | null>(null)
+  const isIdle = useRef(idle)
+  useEffect(() => {
+    isIdle.current = idle
+  }, [idle])
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
@@ -67,6 +75,8 @@ export function useUpdate() {
     void sw.ready.then((found) => {
       registration = found
       offer(found.waiting)
+      // Downloaded last time: the app is just opening, so switch now.
+      if (offered.current && isIdle.current) switchTo(offered.current, isIdle)
       if (found.installing) whenInstalled(found.installing)
       found.addEventListener('updatefound', () => whenInstalled(found.installing))
     })
@@ -75,6 +85,11 @@ export function useUpdate() {
     const back = () => {
       const now = Date.now()
       if (document.visibilityState !== 'visible' || !registration) return
+      if (isIdle.current) {
+        // Another window switched while this one was busy: catch up now.
+        if (startedOn && sw.controller && sw.controller !== startedOn) return reloadWithoutAsking()
+        if (offered.current) return switchTo(offered.current, isIdle)
+      }
       if (!checkDue(readLastCheck(), now)) return
       registration
         .update()
@@ -90,32 +105,37 @@ export function useUpdate() {
 
   return {
     ready: waiting !== null,
-    /** The user has agreed to reload (asked first if anything would be lost). */
-    apply() {
-      const sw = navigator.serviceWorker
-      const worker = offered.current
-      if (worker?.state === 'installed') {
-        // Only this worker taking over: if a newer one replaces it, a later switch made
-        // in another window doesn't reload this page unasked.
-        const reload = () => {
-          if (sw.controller !== worker) return
-          sw.removeEventListener('controllerchange', reload)
-          reloadWithoutAsking()
-        }
-        sw.addEventListener('controllerchange', reload)
-        worker.postMessage('update')
-      } else if (sw.controller && sw.controller !== startedOn) {
-        reloadWithoutAsking() // another window already switched to the new version
-      } else {
-        // Another window is switching, and the switch hasn't reached this page yet:
-        // reload once it does.
-        const reload = () => {
-          if (!sw.controller || sw.controller === startedOn) return
-          sw.removeEventListener('controllerchange', reload)
-          reloadWithoutAsking()
-        }
-        sw.addEventListener('controllerchange', reload)
-      }
-    },
+    apply: () => switchTo(offered.current),
+  }
+}
+
+/**
+ * Reloads into the new version. A switch that happens by itself (`idle` given) reloads
+ * only if still nothing is open when the new version takes over; otherwise the page
+ * catches up the next time it comes back with nothing open.
+ */
+function switchTo(worker: ServiceWorker | null, idle?: { current: boolean }) {
+  const sw = navigator.serviceWorker
+  if (worker?.state === 'installed') {
+    // Only this worker taking over: if a newer one replaces it, a later switch made
+    // in another window doesn't reload this page unasked.
+    const reload = () => {
+      if (sw.controller !== worker) return
+      sw.removeEventListener('controllerchange', reload)
+      if (!idle || idle.current) reloadWithoutAsking()
+    }
+    sw.addEventListener('controllerchange', reload)
+    worker.postMessage('update')
+  } else if (sw.controller && sw.controller !== startedOn) {
+    reloadWithoutAsking() // another window already switched to the new version
+  } else {
+    // Another window is switching, and the switch hasn't reached this page yet:
+    // reload once it does.
+    const reload = () => {
+      if (!sw.controller || sw.controller === startedOn) return
+      sw.removeEventListener('controllerchange', reload)
+      reloadWithoutAsking()
+    }
+    sw.addEventListener('controllerchange', reload)
   }
 }

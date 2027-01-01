@@ -4,10 +4,17 @@ No round planned yet. Run `/plan` to plan the owner's own app: it replaces the e
 
 ## Round template
 
-Each step ends working and testable. Risky parts (the security rules, changes to saved data) are their own steps.
+Each step ends working and testable, and is one pull request. Risky parts (the security rules, changes to saved data)
+are steps of their own, marked "asks first": the build stops for the owner before merging them.
 
-| Step | Issue | What it delivers | Version | Status |
-| ---- | ----- | ---------------- | ------- | ------ |
-| 1    | #n    | Deliverable      | 0.2.0   | To do  |
+| Step | What it delivers | Done when | Status |
+| ---- | ---------------- | --------- | ------ |
+| 1    | Deliverable      | Checks    | To do  |
 
-Waiting on the owner: none.
+## Open questions
+
+Next to discuss: none. Later: none.
+
+## Waiting on you
+
+Nothing.

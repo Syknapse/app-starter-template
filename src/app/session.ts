@@ -12,7 +12,7 @@ import {
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { OWNER_EMAIL } from '@/config.ts'
 import { isOwnerAccount } from '@/domain/owner.ts'
-import { auth, db, keepsDeviceCopy } from '@/firebase.ts'
+import { auth, db } from '@/firebase.ts'
 
 export type Session =
   | { status: 'loading' }
@@ -130,20 +130,20 @@ export async function signIn(): Promise<string | undefined> {
 }
 
 /**
- * Signs out. When the owner signs out of the installed app, also deletes the copy of
- * the data kept on the device, then reloads: Firestore can't be used again once stopped.
- * Home asks first if anything hasn't synced. Signing out on the "Not allowed" screen
- * keeps the copy, so unsynced changes are never lost.
+ * Signs out. When the owner signs out, also deletes the copy of the data kept on the
+ * device, then reloads: Firestore can't be used again once stopped. Home asks first if
+ * anything hasn't synced. Signing out on the "Not allowed" screen keeps the copy, so
+ * unsynced changes are never lost.
  */
 export async function signOut() {
   const owner = isOwner(auth.currentUser)
   await firebaseSignOut(auth)
-  if (!keepsDeviceCopy || !owner) return
+  if (!owner) return
   try {
     await terminate(db)
     await clearIndexedDbPersistence(db)
   } catch (error) {
-    // Usually the app is open in another window, which still uses the copy.
+    // The app is open in another window, which still uses the copy: say so after the reload.
     console.error(error)
     storage((s) => s.setItem(SIGN_OUT_UNFINISHED, '1'))
   }

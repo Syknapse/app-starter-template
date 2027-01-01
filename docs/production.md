@@ -8,11 +8,10 @@ The app runs on Firebase's free Spark plan. Project: {{project ID, filled in by 
 A merge to `main` runs CI. When CI passes, the Deploy workflow (`.github/workflows/deploy.yml`):
 
 1. builds with `npm run build:deploy`, the only build that talks to the real project (from `app.config.json`);
-1. publishes the app to Hosting and `firestore.rules` to the database;
-1. tags the release with the version in `package.json`.
+1. publishes the app to Hosting and `firestore.rules` to the database.
 
-The installed app picks up the new version in the background; the owner switches to it with the menu's Update
-button.
+The app downloads the new version in the background, and switches to it the next time it opens with nothing open, or
+at once from the menu's Update button.
 
 ## The deploy credential
 
@@ -31,8 +30,8 @@ apps. The browser tests run the app under the same policy.
 ## When something breaks
 
 - **A deploy failed:** read the Deploy run's log in the repository's Actions tab. A failure at the Google sign-in
-  step means the deploy credential or the project settings changed: run the setup script again (`/setup` gives
-  the command), which checks each part and brings the GitHub connection up to date, after a repository rename too.
+  step means the deploy credential or the project settings changed: run the setup command again (`/setup` makes
+  it with `node setup/command.mjs`), which checks each part and brings the GitHub connection up to date, after a repository rename too.
 - **Sign-in fails on the live app:** check the Firebase console → Authentication → Sign-in method (Google on) and
   Settings → Authorized domains (`{{project ID}}.web.app`).
 - **A limit was reached:** the Firebase console → Usage shows which. Spark pauses until the next day; nothing is

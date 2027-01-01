@@ -5,7 +5,7 @@ import { addNote, deleteNote, notesOf, parseNote, restoreNote, updateNote } from
 import { useCollection } from '@/data/useCollection.ts'
 import { onRefused } from '@/data/writes.ts'
 import { sortNotes, type Note } from '@/domain/notes.ts'
-import { db, keepsDeviceCopy } from '@/firebase.ts'
+import { db } from '@/firebase.ts'
 import { NoteEditor } from '@/notes/NoteEditor.tsx'
 import { NoteList } from '@/notes/NoteList.tsx'
 import { Menu } from '@/settings/Menu.tsx'
@@ -15,7 +15,6 @@ import { IconButton } from '@/ui/IconButton.tsx'
 import { MenuIcon, Plus } from '@/ui/icons.tsx'
 import { Toast } from '@/ui/Toast.tsx'
 import { useConfirm } from '@/ui/useConfirm.tsx'
-import { useLeaveGuard } from '@/ui/useLeaveGuard.ts'
 import { parseRoute, type Route } from './route.ts'
 import { signOut } from './session.ts'
 import { useAddress } from './useAddress.ts'
@@ -30,7 +29,6 @@ export function Home({ uid }: { uid: string }) {
   const [toast, setToast] = useState<{ text: string; undo?: Note }>()
   const [refused, setRefused] = useState(false)
   const unsynced = useUnsynced(notes.pending)
-  const update = useUpdate()
   const backup = useBackup(sorted, notes.fresh, APP_NAME)
   const { ask, dialog } = useConfirm()
 
@@ -38,9 +36,6 @@ export function Home({ uid }: { uid: string }) {
     onRefused(() => setRefused(true))
     return () => onRefused()
   }, [])
-
-  // A browser tab keeps unsynced changes only in memory: leaving the page would lose them.
-  useLeaveGuard(notes.pending && !keepsDeviceCopy)
 
   const found = asked.note === 'new' ? undefined : sorted.find((n) => n.id === asked.note)
   // The open note as last seen: if it's deleted on another device meanwhile, the editor
@@ -53,6 +48,8 @@ export function Home({ uid }: { uid: string }) {
   if (missing) setRoute({})
   const route: Route = missing ? {} : asked
   useAddress(route, setRoute)
+  // A new version switches in by itself when the app opens or comes back, if nothing is open.
+  const update = useUpdate(!route.note && !menuOpen && !toast)
 
   async function leave() {
     const question = {
@@ -86,9 +83,8 @@ export function Home({ uid }: { uid: string }) {
       )}
       {unsynced && (
         <p className="home-banner" role="status">
-          {keepsDeviceCopy
-            ? 'Not synced yet: your changes are kept on this device and will sync when you’re back online.'
-            : 'Not synced yet: keep this page open until you’re back online, or your latest changes will be lost.'}
+          Not synced yet: your changes are kept on this device and will sync when you’re back
+          online.
         </p>
       )}
 
@@ -126,17 +122,7 @@ export function Home({ uid }: { uid: string }) {
           updateReady={update.ready}
           backupMessage={backup.message}
           onBackUp={() => void backup.save()}
-          onUpdate={async () => {
-            if (!update.ready) return
-            const question = {
-              title: 'Update now?',
-              text: 'Some changes haven’t reached the server yet. Updating now loses them.',
-              yes: 'Update anyway',
-              danger: true,
-            }
-            // The installed app keeps unsynced changes through the reload; a tab doesn't.
-            if (!notes.pending || keepsDeviceCopy || (await ask(question))) update.apply()
-          }}
+          onUpdate={() => update.ready && update.apply()}
           onSignOut={() => void leave()}
           onClose={() => setMenuOpen(false)}
         />

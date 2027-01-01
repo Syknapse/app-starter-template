@@ -16,6 +16,7 @@ export default defineConfig({
             'src/**/*.test.{ts,tsx}',
             'tests/config.test.ts',
             'tests/deploy-target.test.ts',
+            'tests/command.test.ts',
           ],
         },
       },

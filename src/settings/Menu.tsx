@@ -1,4 +1,4 @@
-// The ☰ menu: Back up, Update, and Sign out, with the app's version.
+// The ☰ menu: Back up, Update, and Sign out, with when this version was built.
 import { Sheet } from '@/ui/Sheet.tsx'
 import { Close } from '@/ui/icons.tsx'
 import { IconButton } from '@/ui/IconButton.tsx'
@@ -42,7 +42,11 @@ export function Menu({
             <span className="menu-name">Sign out</span>
           </button>
           <p className="menu-version">
-            {app} v{__APP_VERSION__}
+            {app}, updated{' '}
+            {new Date(__BUILT__).toLocaleDateString(undefined, {
+              dateStyle: 'long',
+              timeZone: 'UTC',
+            })}
           </p>
         </div>
       </nav>

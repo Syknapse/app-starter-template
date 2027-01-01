@@ -1,5 +1,5 @@
 // The app's addresses, so each screen can be reopened, bookmarked and left with back.
-// Must match the addresses in firebase.json (rewrites) and pwa/sw.js (APP_PATH).
+// Any address loads the app (firebase.json, pwa/sw.js): only this file lists them.
 
 export type Route = { note?: undefined } | { note: string } // a note's ID, or 'new'
 
