@@ -1,4 +1,10 @@
+import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
+
+// Claude's cloud sessions have one Chromium, which may not match this Playwright version:
+// use it there. CI installs the matching browser itself.
+const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium'
+const executablePath = !process.env.CI && existsSync(CLOUD_CHROMIUM) ? CLOUD_CHROMIUM : undefined
 
 export default defineConfig({
   testDir: 'e2e',
@@ -9,6 +15,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'off',
+    launchOptions: { executablePath },
   },
   projects: [{ name: 'phone', use: { ...devices['Pixel 7'] } }],
   webServer: {
