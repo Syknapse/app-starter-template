@@ -1,0 +1,15 @@
+.confirm h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.confirm p {
+  color: var(--muted);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}

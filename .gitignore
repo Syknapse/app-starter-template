@@ -1,0 +1,21 @@
+node_modules
+dist
+*.local
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Firebase emulators and tests
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/
+test-results/
+playwright-report/
+look.png
+
+# Secrets: never commit
+.env*
+*-adminsdk-*.json
+service-account*.json

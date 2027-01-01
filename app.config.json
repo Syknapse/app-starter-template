@@ -1,0 +1,7 @@
+{
+  "name": "My App",
+  "description": "A private app, just for me.",
+  "colour": "#2f6690",
+  "ownerEmail": "owner@example.com",
+  "firebase": null
+}

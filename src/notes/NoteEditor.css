@@ -1,0 +1,27 @@
+.note-editor textarea {
+  display: block;
+  width: 100%;
+  min-height: 40dvh;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.note-editor-error {
+  margin-top: 8px;
+  color: var(--danger);
+}
+
+.note-editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.note-editor-space {
+  flex: 1;
+}

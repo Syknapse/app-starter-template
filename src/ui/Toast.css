@@ -1,0 +1,28 @@
+.toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.toast span {
+  flex: 1;
+}
+
+.toast-action {
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-weight: 600;
+}

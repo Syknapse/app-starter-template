@@ -1,0 +1,99 @@
+/* ---- Sheets ---- */
+/* Rules for a sheet's own body use ">": a question opened inside it has a body too. */
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: none;
+  border-radius: 16px 16px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The menu: a panel from the right, the full height */
+.sheet.side {
+  width: min(300px, 85vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border-radius: 0;
+  box-shadow: -12px 0 30px rgb(0 0 0 / 15%);
+}
+
+.sheet.side > .sheet-body {
+  height: 100%;
+  box-sizing: border-box;
+  padding: calc(12px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
+}
+
+/* A question in the middle of the screen (useConfirm) */
+.sheet.alert {
+  width: calc(100% - 32px);
+  max-width: 380px;
+  margin: auto;
+  border-radius: 16px;
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.sheet-body {
+  padding: 20px 16px 24px;
+}
+
+/* Motion: short and gentle, and only when the phone doesn't ask for less. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A short rise rather than from off screen: focus lands in a field at once, and a
+     phone mustn't scroll to find it. A forced reopen (Sheet.tsx) doesn't replay. */
+  .sheet[open] {
+    animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sheet[data-again][open],
+  .sheet[data-again][open]::backdrop {
+    animation: none;
+  }
+
+  .sheet.side[open] {
+    animation-name: slide-in;
+  }
+
+  .sheet.alert[open] {
+    animation: pop-in 0.16s ease-out;
+  }
+
+  .sheet[open]::backdrop {
+    animation: fade-in 0.2s ease-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}

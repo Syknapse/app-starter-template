@@ -1,0 +1,44 @@
+/* Signing in, and the screens before the app. */
+
+.sign-in {
+  min-height: 100dvh;
+  padding: 32px;
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.sign-in h1 {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sign-in-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+}
+
+.sign-in h1.sign-in-name {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.sign-in-note {
+  color: var(--muted);
+}
+
+.sign-in-google {
+  margin-top: 16px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 500;
+}
