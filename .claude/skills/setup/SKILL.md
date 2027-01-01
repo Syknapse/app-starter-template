@@ -60,7 +60,7 @@ Commit, but don't open the pull request yet.
 1. **Project ID:** a lowercase slug of the name (letters, digits, hyphens; starting with a letter; at most 20
    characters), a hyphen, and 6 random lowercase letters and digits. For example `plant-diary-k3x9q2`.
 1. **Check the script:** `sha256sum setup/google-cloud.sh`. The command downloads the template's copy, tagged
-   `setup-v1`, and runs it only if it's byte for byte the one in this repository, which you can read.
+   `v1`, and runs it only if it's byte for byte the one in this repository, which you can read.
 1. **Give the owner these steps**, exactly:
    1. Open <https://shell.cloud.google.com/?show=terminal> and sign in with **the same Google account** they gave
       you. If Google asks to accept terms, accept. If it asks to authorise Cloud Shell, allow it.
@@ -68,7 +68,7 @@ Commit, but don't open the pull request yet.
       bash (single quotes, with any `'` written as `'\''`):
 
       ```bash
-      curl -fsSLo setup.sh https://raw.githubusercontent.com/Syknapse/app-starter-template/setup-v1/setup/google-cloud.sh && echo "SHA256  setup.sh" | sha256sum -c --quiet && bash setup.sh --project PROJECT_ID --name 'APP NAME' --region REGION --repo OWNER/REPO --repo-id REPO_ID --owner-id OWNER_ID
+      curl -fsSLo setup.sh https://raw.githubusercontent.com/Syknapse/app-starter-template/v1/setup/google-cloud.sh && echo "SHA256  setup.sh" | sha256sum -c --quiet && bash setup.sh --project PROJECT_ID --name 'APP NAME' --region REGION --repo OWNER/REPO --repo-id REPO_ID --owner-id OWNER_ID
       ```
 
    1. Wait a few minutes until it says "Done", then copy everything between the two lines of dashes, paste it here,
