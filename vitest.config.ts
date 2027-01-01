@@ -12,11 +12,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: [
-            'src/**/*.test.{ts,tsx}',
-            'tests/config.test.ts',
-            'tests/deploy-target.test.ts',
-          ],
+          include: ['src/**/*.test.{ts,tsx}'],
         },
       },
       {
@@ -25,7 +21,7 @@ export default defineConfig({
           // Security rules and data module tests, against the Firebase emulator.
           name: 'emulator',
           environment: 'node',
-          include: ['tests/rules.test.ts'],
+          include: ['tests/**/*.test.ts'],
           // One emulator: files must not clear each other's data mid-test.
           fileParallelism: false,
         },
