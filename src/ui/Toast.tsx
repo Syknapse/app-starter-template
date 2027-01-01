@@ -16,11 +16,11 @@ export function Toast({
   onDone: () => void
 }) {
   const done = useEffectEvent(onDone)
-  // A new message starts the wait again.
+  // Each toast has its own wait: a new one is a new component (give it a new key).
   useEffect(() => {
     const timer = setTimeout(done, TOAST_MS)
     return () => clearTimeout(timer)
-  }, [text])
+  }, [])
   return (
     <div className="toast" role="status">
       <span>{text}</span>

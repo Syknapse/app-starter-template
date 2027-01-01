@@ -5,7 +5,7 @@ import { addNote, deleteNote, notesOf, parseNote, restoreNote, updateNote } from
 import { useCollection } from '@/data/useCollection.ts'
 import { onRefused } from '@/data/writes.ts'
 import { sortNotes, type Note } from '@/domain/notes.ts'
-import { db } from '@/firebase.ts'
+import { db, keepsDeviceCopy } from '@/firebase.ts'
 import { NoteEditor } from '@/notes/NoteEditor.tsx'
 import { NoteList } from '@/notes/NoteList.tsx'
 import { Menu } from '@/settings/Menu.tsx'
@@ -15,6 +15,7 @@ import { IconButton } from '@/ui/IconButton.tsx'
 import { MenuIcon, Plus } from '@/ui/icons.tsx'
 import { Toast } from '@/ui/Toast.tsx'
 import { useConfirm } from '@/ui/useConfirm.tsx'
+import { useLeaveGuard } from '@/ui/useLeaveGuard.ts'
 import { parseRoute, type Route } from './route.ts'
 import { signOut } from './session.ts'
 import { useAddress } from './useAddress.ts'
@@ -38,11 +39,19 @@ export function Home({ uid }: { uid: string }) {
     return () => onRefused()
   }, [])
 
+  // A browser tab keeps unsynced changes only in memory: leaving the page would lose them.
+  useLeaveGuard(notes.pending && !keepsDeviceCopy)
+
   const found = asked.note === 'new' ? undefined : sorted.find((n) => n.id === asked.note)
+  // The open note as last seen: if it's deleted on another device meanwhile, the editor
+  // stays open with the typing, and saving puts it back.
+  const [kept, setKept] = useState<Note>()
+  if (found && found !== kept) setKept(found)
+  const open = found ?? (kept && kept.id === asked.note ? kept : undefined)
   // An address for a note that isn't here (deleted, or a mistyped link): the list instead.
-  const missing = notes.fresh && asked.note && asked.note !== 'new' && !found
+  const missing = notes.fresh && asked.note && asked.note !== 'new' && !open
+  if (missing) setRoute({})
   const route: Route = missing ? {} : asked
-  const open = missing ? undefined : found
   useAddress(route, setRoute)
 
   async function leave() {
@@ -77,8 +86,9 @@ export function Home({ uid }: { uid: string }) {
       )}
       {unsynced && (
         <p className="home-banner" role="status">
-          Not synced yet: your changes are kept on this device and will sync when you’re back
-          online.
+          {keepsDeviceCopy
+            ? 'Not synced yet: your changes are kept on this device and will sync when you’re back online.'
+            : 'Not synced yet: keep this page open until you’re back online, or your latest changes will be lost.'}
         </p>
       )}
 
@@ -97,9 +107,12 @@ export function Home({ uid }: { uid: string }) {
         <NoteEditor
           key={open.id}
           note={open}
-          onSave={(text) => updateNote(db, uid, open.id, text)}
+          onSave={(text) =>
+            found ? updateNote(db, uid, open.id, text) : restoreNote(db, uid, { ...open, text })
+          }
           onDelete={() => {
             deleteNote(db, uid, open.id)
+            setKept(undefined)
             setRoute({})
             setToast({ text: 'Note deleted', undo: open })
           }}
@@ -121,7 +134,8 @@ export function Home({ uid }: { uid: string }) {
               yes: 'Update anyway',
               danger: true,
             }
-            if (!notes.pending || (await ask(question))) update.apply()
+            // The installed app keeps unsynced changes through the reload; a tab doesn't.
+            if (!notes.pending || keepsDeviceCopy || (await ask(question))) update.apply()
           }}
           onSignOut={() => void leave()}
           onClose={() => setMenuOpen(false)}
@@ -130,6 +144,7 @@ export function Home({ uid }: { uid: string }) {
 
       {toast && (
         <Toast
+          key={toast.undo?.id ?? toast.text}
           text={toast.text}
           action={toast.undo && 'Undo'}
           onAction={() => {

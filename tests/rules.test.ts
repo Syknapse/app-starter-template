@@ -81,6 +81,11 @@ describe('who can get in', () => {
     await assertFails(setDoc(doc(other, notePath('other-id')), note()))
   })
 
+  it('lets the owner in whatever the capitals in their email', async () => {
+    const capitals = asUser(OWNER, google(OWNER_EMAIL.toUpperCase()))
+    await assertSucceeds(setDoc(doc(capitals, notePath()), note()))
+  })
+
   it('keeps out the owner’s email when unverified or not from Google', async () => {
     const unverified = asUser(OWNER, google(OWNER_EMAIL, false))
     await assertFails(getDoc(doc(unverified, notePath())))
@@ -108,10 +113,10 @@ describe('what a note may hold', () => {
     await assertFails(setDoc(doc(owner, notePath()), noText))
   })
 
-  it('needs the server’s time, and no creation date in the future', async () => {
+  it('needs the server’s time, and no creation date far in the future', async () => {
     await assertFails(setDoc(doc(owner, notePath()), note({ updatedAt: Timestamp.now() })))
-    const tomorrow = Timestamp.fromMillis(Date.now() + 86_400_000)
-    await assertFails(setDoc(doc(owner, notePath()), note({ createdAt: tomorrow })))
+    const later = Timestamp.fromMillis(Date.now() + 2 * 86_400_000)
+    await assertFails(setDoc(doc(owner, notePath()), note({ createdAt: later })))
   })
 
   it('restores a deleted note with its old creation date (Undo)', async () => {

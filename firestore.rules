@@ -16,7 +16,7 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return request.auth != null
-        && request.auth.token.email == ownerEmail()
+        && request.auth.token.email.lower() == ownerEmail().lower()
         && request.auth.token.email_verified == true
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.auth.uid == userId;
@@ -27,7 +27,8 @@ service cloud.firestore {
       return data.keys().hasOnly(['text', 'createdAt', 'updatedAt'])
         && data.keys().hasAll(['text', 'createdAt', 'updatedAt'])
         && data.text is string && data.text.trim().size() >= 1 && data.text.size() <= 10000
-        && data.createdAt is timestamp && data.createdAt <= request.time
+        // Set on the device for Undo, which may have been offline: a day's margin for a fast clock.
+        && data.createdAt is timestamp && data.createdAt <= request.time + duration.value(1, 'd')
         && data.updatedAt == request.time;
     }
 
