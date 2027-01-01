@@ -16,6 +16,18 @@
       "Bash(wc:*)",
       "Bash(pkill -f vite:*)",
       "Bash(pkill -f firebase:*)"
+    ],
+    "ask": [
+      "Bash(gh api -X DELETE:*)",
+      "Bash(gh api --method DELETE:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin HEAD:main:*)"
     ]
   }
 }

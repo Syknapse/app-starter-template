@@ -27,7 +27,8 @@ The project runs on the Node 22 these sessions have. `npm ci` warns that Firebas
   its pull request.
 - **Free, always.** The app stays on Firebase's free Spark plan, with no billing account, so no bill is possible.
   Never suggest a feature that needs a paid plan without saying so first, with the cost.
-- **Changes go through pull requests,** never straight to `main`. Claude merges its own pull request once CI passes.
+- **Changes go through pull requests,** never straight to `main` (`.claude/settings.json` also refuses force pushes
+  and pushes to `main`). Claude merges its own pull request once CI passes.
   It stops and asks the owner first when a change deletes or rewrites data already saved, loosens the security rules,
   changes the rules in this file, or adds a dependency that runs code at install time. Merging publishes the app.
 - **Workflow files** (`.github/workflows/`) can't be changed from Claude's GitHub access. If one must change, write the
