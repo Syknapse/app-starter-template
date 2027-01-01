@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sets up everything the app needs on Google's side, in one go, from Google Cloud Shell.
-# Claude gives the owner the exact command to paste, with the values filled in.
+# Claude gives the owner the exact command to paste (setup/command.mjs), with this script
+# inside it and the values filled in.
 #
 # It creates (or finds, when run again) a free Firebase project on the Spark plan, with
 # no billing account, so no bill is ever possible:
@@ -10,7 +11,7 @@
 #   4. the website (Firebase Hosting);
 #   5. the deploy credential: GitHub may deploy, from this repository's Deploy workflow on
 #      main only. No key is ever created (Workload Identity Federation).
-# It ends by printing a block for the owner to paste back to Claude.
+# It ends by printing one line for the owner to paste back to Claude.
 #
 # Safe to run again: each step checks what already exists.
 set -euo pipefail
@@ -45,7 +46,7 @@ ok() { printf '  \033[32m✓\033[0m %s\n' "$1"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$1"; }
 fail() {
   printf '  \033[31m✗\033[0m %s\n' "$1"
-  printf '\nSetup stopped. Copy everything above and paste it to Claude.\n'
+  printf '\nSetup stopped. Select everything above with the mouse, right-click, Copy, and paste it to Claude.\n'
   exit 1
 }
 
@@ -237,9 +238,10 @@ retry gcloud iam service-accounts add-iam-policy-binding "$SA" --role roles/iam.
 ok "Only $REPO's Deploy workflow, on main, may deploy"
 
 step "Done"
-echo "Copy everything between the lines and paste it to Claude:"
-echo "------------------------------------------------------------"
+echo "Copy the line below and paste it to Claude. To copy: select it with the mouse, then"
+echo "right-click and choose Copy (Ctrl+C doesn't copy here)."
+echo
 jq -cn --arg projectId "$PROJECT" --arg projectNumber "$NUMBER" --arg apiKey "$API_KEY" \
   --arg appId "$APP_ID" --arg signIn "$SIGN_IN" --arg account "$ACCOUNT" \
   '{setup: "done", projectId: $projectId, projectNumber: $projectNumber, apiKey: $apiKey, appId: $appId, signIn: $signIn, account: $account}'
-echo "------------------------------------------------------------"
+echo

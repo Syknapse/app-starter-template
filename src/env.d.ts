@@ -1,2 +1,2 @@
-/** The app's version, from package.json (vite.config.ts). */
-declare const __APP_VERSION__: string
+/** When this version was built, as an ISO date (vite.config.ts). */
+declare const __BUILT__: string

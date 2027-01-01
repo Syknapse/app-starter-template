@@ -8,9 +8,13 @@ import {
   indexedDBLocalPersistence,
   initializeAuth,
 } from 'firebase/auth'
-import { connectFirestoreEmulator, initializeFirestore } from 'firebase/firestore'
+import {
+  connectFirestoreEmulator,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore'
 import config from '../app.config.json'
-import { localCache, runsInstalled } from '@/data/deviceCache.ts'
 
 // Fixed at build time.
 export const usesEmulators = import.meta.env.MODE !== 'deploy'
@@ -38,12 +42,14 @@ export const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
 })
 
-/** The installed app keeps a copy of the data on the device, so it works offline. */
-export const keepsDeviceCopy = runsInstalled(usesEmulators)
-// Asks the browser never to clear the device copy to free space: it may hold writes
-// that haven't synced yet. Installed apps are usually granted this.
-if (keepsDeviceCopy) navigator.storage?.persist?.().catch(() => {})
-export const db = initializeFirestore(app, { localCache: localCache(keepsDeviceCopy) })
+// A copy of the data stays on the device, so the app opens and saves without signal, and
+// syncs when back online. Shared by every window of the app.
+// Asks the browser never to clear it to free space: it may hold writes that haven't
+// synced yet. Installed apps are usually granted this.
+navigator.storage?.persist?.().catch(() => {})
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+})
 
 if (usesEmulators) {
   connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true })

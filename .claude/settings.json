@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(git:*)",
+      "Bash(gh api:*)",
+      "Bash(java -version)",
+      "Bash(sha256sum:*)",
+      "Bash(curl -sI:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(pkill -f vite:*)",
+      "Bash(pkill -f firebase:*)"
+    ]
+  }
+}

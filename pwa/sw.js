@@ -9,8 +9,6 @@
 const VERSION = '__VERSION__'
 const FILES = __FILES__
 const CACHE = `app-${VERSION}`
-// The app's addresses (src/app/route.ts); any other page goes to the network, as on Hosting.
-const APP_PATH = /^\/(?:notes\/[\w-]{1,128})?$/
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' skips the browser's own cache, which may still hold the last
@@ -40,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   // /__/ is Firebase Hosting's own (the sign-in handler among them): never from here.
   if (request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/__/'))
     return
-  if (request.mode === 'navigate' && !APP_PATH.test(url.pathname)) return
+  // Any page is the app, which reads the address itself (src/app/route.ts).
   const key = request.mode === 'navigate' ? '/' : request
   // ignoreVary: the app's modules are fetched with an Origin header that kept files lack.
   event.respondWith(

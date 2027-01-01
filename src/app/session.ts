@@ -12,7 +12,7 @@ import {
 import { clearIndexedDbPersistence, terminate } from 'firebase/firestore'
 import { OWNER_EMAIL } from '@/config.ts'
 import { isOwnerAccount } from '@/domain/owner.ts'
-import { auth, db, keepsDeviceCopy } from '@/firebase.ts'
+import { auth, db } from '@/firebase.ts'
 
 export type Session =
   | { status: 'loading' }
@@ -31,8 +31,6 @@ export function sessionOf(user: User | null): Session {
 // Set just before leaving for Google, so the helper that finishes sign-in (and the Google
 // script it loads) is used only when coming back from it.
 const SIGNING_IN = 'app-signing-in'
-// Set when signing out couldn't remove the copy of the data on this device.
-const SIGN_OUT_UNFINISHED = 'app-sign-out-unfinished'
 const DIDNT_FINISH = 'Sign-in didn’t finish. Try again.'
 const STILL_FINISHING = 'Still finishing sign-in… If nothing happens, try again.'
 
@@ -72,17 +70,6 @@ const finished: Promise<string | undefined> =
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) storage((s) => s.removeItem(SIGNING_IN))
 })
-
-// Read once per page load.
-const unfinished = storage((s) => s.getItem(SIGN_OUT_UNFINISHED)) !== null
-storage((s) => s.removeItem(SIGN_OUT_UNFINISHED))
-
-/** A message if the last sign-out couldn't remove the data on this device. */
-export function signOutProblem(): string | undefined {
-  return unfinished
-    ? 'Signed out, but your data is still on this device. Close the app’s other windows, then sign in and out again.'
-    : undefined
-}
 
 /** The session, once sign-in has finished restoring: data is loaded only after that. */
 export function useSession(): Session {
@@ -130,22 +117,21 @@ export async function signIn(): Promise<string | undefined> {
 }
 
 /**
- * Signs out. When the owner signs out of the installed app, also deletes the copy of
- * the data kept on the device, then reloads: Firestore can't be used again once stopped.
- * Home asks first if anything hasn't synced. Signing out on the "Not allowed" screen
- * keeps the copy, so unsynced changes are never lost.
+ * Signs out. When the owner signs out, also deletes the copy of the data kept on the
+ * device, then reloads: Firestore can't be used again once stopped. Home asks first if
+ * anything hasn't synced. Signing out on the "Not allowed" screen keeps the copy, so
+ * unsynced changes are never lost.
  */
 export async function signOut() {
   const owner = isOwner(auth.currentUser)
   await firebaseSignOut(auth)
-  if (!keepsDeviceCopy || !owner) return
+  if (!owner) return
   try {
     await terminate(db)
     await clearIndexedDbPersistence(db)
   } catch (error) {
-    // Usually the app is open in another window, which still uses the copy.
+    // The app is open in another window, which still uses the copy: it stays, signed out.
     console.error(error)
-    storage((s) => s.setItem(SIGN_OUT_UNFINISHED, '1'))
   }
   location.reload()
 }
