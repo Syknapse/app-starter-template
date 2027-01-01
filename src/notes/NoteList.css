@@ -1,0 +1,39 @@
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 96px;
+}
+
+.note-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.note-list-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.note-list-preview {
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.note-list-empty {
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.note-list-hint {
+  margin-top: 4px;
+  color: var(--muted);
+}

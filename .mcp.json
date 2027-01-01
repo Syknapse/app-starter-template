@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.87",
+        "--headless",
+        "--isolated",
+        "--device",
+        "Pixel 7",
+        "--executable-path",
+        "/opt/pw-browsers/chromium",
+        "--allowed-origins",
+        "http://localhost:5173;http://localhost:4000;http://localhost:8080;http://localhost:9099"
+      ]
+    }
+  }
+}

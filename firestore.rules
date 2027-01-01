@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// The security rules: the whole backend. The app can't protect the data itself, since
+// anyone can change the code running in their own browser. These rules run on Google's
+// servers and decide every read and write.
+//
+// Only the owner's Google account can read or write, and only inside users/{their ID}.
+// Every write is checked for shape, with limits matching src/domain/notes.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The owner's Google account. Must match ownerEmail in app.config.json (a test checks).
+    function ownerEmail() {
+      return 'owner@example.com';
+    }
+
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.token.email == ownerEmail()
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.uid == userId;
+    }
+
+    // A note: text, and when it was written and last changed.
+    function validNote(data) {
+      return data.keys().hasOnly(['text', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['text', 'createdAt', 'updatedAt'])
+        && data.text is string && data.text.trim().size() >= 1 && data.text.size() <= 10000
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      match /notes/{noteId} {
+        allow read: if isOwner(userId);
+        // Creating also restores a deleted note (Undo), so createdAt may be in the past.
+        allow create: if isOwner(userId) && validNote(request.resource.data);
+        allow update: if isOwner(userId)
+          && validNote(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
