@@ -48,6 +48,14 @@ export async function seedNotes(request: APIRequestContext, notes: { id: string;
   }
 }
 
+/** Deletes a note as another device would. */
+export async function deleteRemotely(request: APIRequestContext, id: string) {
+  const res = await request.delete(`${documents}/users/${OWNER.uid}/notes/${id}`, {
+    headers: admin,
+  })
+  expect(res.ok()).toBe(true)
+}
+
 /** The notes the server holds, as text. */
 export async function remoteNotes(request: APIRequestContext): Promise<string[]> {
   const res = await request.get(`${documents}/users/${OWNER.uid}/notes`, { headers: admin })

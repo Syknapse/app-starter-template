@@ -1,4 +1,5 @@
-// The open sheets, newest last: the back button closes the top one first (useAddress).
+// The open sheets, newest last. Escape closes the top one; so does back while a note is
+// open (useAddress), since an open note has its own address.
 
 export const openSheets: { current: () => void }[] = []
 

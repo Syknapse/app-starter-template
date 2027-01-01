@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { signIn, signOut, useSession } from '@/app/session.ts'
+import { signIn, signOut, signOutProblem, useSession } from '@/app/session.ts'
 import { APP_NAME } from '@/config.ts'
 import { Home } from '@/app/Home.tsx'
 import { Button } from '@/ui/Button.tsx'
@@ -8,7 +8,7 @@ import './App.css'
 export default function App() {
   const session = useSession()
   const [starting, setStarting] = useState(false)
-  const [startError, setStartError] = useState<string>()
+  const [startError, setStartError] = useState<string | undefined>(signOutProblem)
 
   // Back from Google, the page may be restored from the browser's cache, mid-"starting".
   useEffect(() => {
