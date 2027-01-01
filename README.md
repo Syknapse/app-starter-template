@@ -51,7 +51,7 @@ no analytics, no tracking.
 
 ## Maintaining this template
 
-`/setup` downloads `setup/google-cloud.sh` from this repository at the tag `setup-v1`, and runs it only if it matches
+`/setup` downloads `setup/google-cloud.sh` from this repository at the tag `v1`, and runs it only if it matches
 the copy in the person's own repository byte for byte. So any change to the script needs, in the same pull request, a
-new tag name (`setup-v2`) in `.claude/skills/setup/SKILL.md`, and that tag created on the merged commit. Copies made
+new tag name (`v2`) in `.claude/skills/setup/SKILL.md`, and that tag created on the merged commit. Copies made
 earlier keep working with the old tag.
