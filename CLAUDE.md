@@ -46,17 +46,17 @@ To plan what to build next: `/plan`. To build a planned round: `/build`.
 
 ## Commands
 
-| What | Command |
-| --- | --- |
-| Install | `npm ci` |
-| Run locally, with the emulators | `npm run dev` |
-| Unit tests | `npm test` |
-| Security rules tests (emulator) | `npm run test:rules` |
-| Browser tests (phone, emulators) | `npm run test:e2e` |
-| Everything CI runs | `npm run check` |
-| Type check, lint, format | `npm run typecheck`, `npm run lint`, `npm run format` |
-| Look at a page on a phone | `node scripts/look.mjs [url] [file]` |
-| App icons from the name and colour | `npm run icons` |
+| What                               | Command                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| Install                            | `npm ci`                                              |
+| Run locally, with the emulators    | `npm run dev`                                         |
+| Unit tests                         | `npm test`                                            |
+| Security rules tests (emulator)    | `npm run test:rules`                                  |
+| Browser tests (phone, emulators)   | `npm run test:e2e`                                    |
+| Everything CI runs                 | `npm run check`                                       |
+| Type check, lint, format           | `npm run typecheck`, `npm run lint`, `npm run format` |
+| Look at a page on a phone          | `node scripts/look.mjs [url] [file]`                  |
+| App icons from the name and colour | `npm run icons`                                       |
 
 The emulators need Java. The pre-commit hook formats and lints changed files, type checks and runs the unit tests.
 
@@ -74,6 +74,8 @@ The emulators need Java. The pre-commit hook formats and lints changed files, ty
   too; a test checks they match.
 - Addresses: `src/app/route.ts`, the rewrites in `firebase.json` and `APP_PATH` in `pwa/sw.js` must match. Change
   them together.
+- `src/settings/useUpdate.ts` and `src/ui/Sheet.tsx` handle hard cases (several windows, the browser closing a
+  dialog by force) and are covered by tests. Change them only with care, and run the browser tests.
 - Settings that belong to one device (a display preference) go in `localStorage`, never content.
 - Saved data changes shape only with a written plan in docs/decisions.md: the rules, the parser in `src/data/`, and
   how existing data is handled.

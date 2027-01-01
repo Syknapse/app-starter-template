@@ -2,7 +2,7 @@
 name: build
 description: Builds the planned round of this app step by step, from issue to merged and deployed pull request, without the owner in the loop - tests where bugs hurt, a fresh adversarial review, a phone-size visual check, a Reviews section, merge by the rules in CLAUDE.md, and a short plain recap per step. Run with /build.
 disable-model-invocation: true
-argument-hint: "[milestone, issue numbers, or plan section]"
+argument-hint: '[milestone, issue numbers, or plan section]'
 ---
 
 # build

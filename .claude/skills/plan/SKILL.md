@@ -2,7 +2,7 @@
 name: plan
 description: Plans what to build in this app with its owner, one question at a time, in plain words, into the docs and a round of small steps that /build can carry out without them. The first time, it turns the example notes into the owner's own app; after that, it plans each next round from how the app is used. Run with /plan.
 disable-model-invocation: true
-argument-hint: "[first | round | resume]"
+argument-hint: '[first | round | resume]'
 ---
 
 # plan
