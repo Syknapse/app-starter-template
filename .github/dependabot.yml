@@ -9,6 +9,13 @@ updates:
     groups:
       dependencies:
         patterns: ['*']
+    ignore:
+      # Its emulators need Java 25 from version 16; Claude's cloud sessions have Java 21.
+      - dependency-name: firebase-tools
+        versions: ['>=16']
+      # Matches the Node version in .nvmrc; raise both together.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
