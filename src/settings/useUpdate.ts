@@ -76,7 +76,7 @@ export function useUpdate(idle: boolean) {
       registration = found
       offer(found.waiting)
       // Downloaded last time: the app is just opening, so switch now.
-      if (offered.current && isIdle.current) switchTo(offered.current)
+      if (offered.current && isIdle.current) switchTo(offered.current, isIdle)
       if (found.installing) whenInstalled(found.installing)
       found.addEventListener('updatefound', () => whenInstalled(found.installing))
     })
@@ -85,7 +85,11 @@ export function useUpdate(idle: boolean) {
     const back = () => {
       const now = Date.now()
       if (document.visibilityState !== 'visible' || !registration) return
-      if (offered.current && isIdle.current) return switchTo(offered.current)
+      if (isIdle.current) {
+        // Another window switched while this one was busy: catch up now.
+        if (startedOn && sw.controller && sw.controller !== startedOn) return reloadWithoutAsking()
+        if (offered.current) return switchTo(offered.current, isIdle)
+      }
       if (!checkDue(readLastCheck(), now)) return
       registration
         .update()
@@ -105,8 +109,12 @@ export function useUpdate(idle: boolean) {
   }
 }
 
-/** Reloads into the new version. */
-function switchTo(worker: ServiceWorker | null) {
+/**
+ * Reloads into the new version. A switch that happens by itself (`idle` given) reloads
+ * only if still nothing is open when the new version takes over; otherwise the page
+ * catches up the next time it comes back with nothing open.
+ */
+function switchTo(worker: ServiceWorker | null, idle?: { current: boolean }) {
   const sw = navigator.serviceWorker
   if (worker?.state === 'installed') {
     // Only this worker taking over: if a newer one replaces it, a later switch made
@@ -114,7 +122,7 @@ function switchTo(worker: ServiceWorker | null) {
     const reload = () => {
       if (sw.controller !== worker) return
       sw.removeEventListener('controllerchange', reload)
-      reloadWithoutAsking()
+      if (!idle || idle.current) reloadWithoutAsking()
     }
     sw.addEventListener('controllerchange', reload)
     worker.postMessage('update')

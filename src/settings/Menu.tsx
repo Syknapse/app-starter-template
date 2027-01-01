@@ -43,7 +43,10 @@ export function Menu({
           </button>
           <p className="menu-version">
             {app}, updated{' '}
-            {new Date(__BUILT__).toLocaleDateString(undefined, { dateStyle: 'long' })}
+            {new Date(__BUILT__).toLocaleDateString(undefined, {
+              dateStyle: 'long',
+              timeZone: 'UTC',
+            })}
           </p>
         </div>
       </nav>

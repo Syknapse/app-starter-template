@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 const script = readFileSync('setup/google-cloud.sh')
 const values = {
   project: 'plant-diary-k3x9q2',
-  name: `Mum's "plants" & $HOME`,
+  name: `-Mum's "plants" & $HOME`,
   region: 'eur3',
   repo: 'someone/plant-diary',
   'repo-id': '123',
@@ -16,7 +16,7 @@ const values = {
 
 // Runs setup/command.mjs as /setup does.
 function command(given: Record<string, string>): string {
-  const flags = Object.entries(given).flatMap(([flag, value]) => [`--${flag}`, value])
+  const flags = Object.entries(given).map(([flag, value]) => `--${flag}=${value}`)
   return execFileSync('node', ['setup/command.mjs', ...flags], {
     encoding: 'utf8',
     stdio: 'pipe',

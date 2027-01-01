@@ -49,7 +49,7 @@ export function Home({ uid }: { uid: string }) {
   const route: Route = missing ? {} : asked
   useAddress(route, setRoute)
   // A new version switches in by itself when the app opens or comes back, if nothing is open.
-  const update = useUpdate(!route.note && !menuOpen)
+  const update = useUpdate(!route.note && !menuOpen && !toast)
 
   async function leave() {
     const question = {

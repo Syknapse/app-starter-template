@@ -7,7 +7,6 @@
       "Bash(git:*)",
       "Bash(gh api:*)",
       "Bash(java -version)",
-      "Bash(sha256sum:*)",
       "Bash(curl -sI:*)",
       "Bash(ls:*)",
       "Bash(cat:*)",

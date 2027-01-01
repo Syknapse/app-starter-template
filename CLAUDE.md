@@ -14,6 +14,9 @@ This project is made for Claude's cloud sessions (claude.ai/code, or the Claude 
 have Node, Java, git, `gh` and a browser ready. If `node --version` fails, or this is Windows or a folder on the owner's
 own computer, stop: tell the owner, in plain words, to open this repository at <https://claude.ai/code> instead.
 
+The project runs on the Node 22 these sessions have. `npm ci` warns that Firebase's packages ask for Node 24
+(`EBADENGINE`): expected and harmless, as every check passes on 22. Leave it.
+
 ## Rules that are never broken
 
 - **The owner's data is private.** Agents never read, write, summarise or log the owner's real data. All work happens

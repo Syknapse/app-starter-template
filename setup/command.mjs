@@ -5,6 +5,7 @@
 //     --repo owner/name --repo-id N --owner-id N
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
+import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const FLAGS = ['project', 'name', 'region', 'repo', 'repo-id', 'owner-id']
@@ -19,7 +20,7 @@ export function command(script, values) {
   return `echo ${packed} | base64 -d | gunzip > setup.sh && bash setup.sh ${args}`
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({
     options: Object.fromEntries(FLAGS.map((flag) => [flag, { type: 'string' }])),
   })

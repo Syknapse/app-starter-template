@@ -53,10 +53,15 @@ On a branch `setup`, once `npm ci` has finished:
 
 1. **Project ID:** a lowercase slug of the name (letters, digits, hyphens; starting with a letter; at most 20
    characters), a hyphen, and 6 random lowercase letters and digits. For example `plant-diary-k3x9q2`.
-1. **The command:** `node setup/command.mjs --project PROJECT_ID --name 'APP NAME' --region REGION --repo OWNER/REPO
---repo-id REPO_ID --owner-id OWNER_ID`. It prints one line with the setup script packed inside, so Cloud Shell
-   needs nothing else. Quote the name for bash here (single quotes, any `'` written as `'\''`); the helper quotes
-   everything in its output.
+1. **The command:** run `node setup/command.mjs` with the values, each written `--flag='value'` (with `=`, so a name
+   starting with `-` works too, and single quotes, any `'` written as `'\''`):
+
+   ```bash
+   node setup/command.mjs --project='PROJECT_ID' --name='APP NAME' --region='REGION' --repo='OWNER/REPO' --repo-id='REPO_ID' --owner-id='OWNER_ID'
+   ```
+
+   It prints one line, the command for Cloud Shell, with the setup script packed inside and every value quoted.
+
 1. **Give the owner these steps**, exactly:
    1. Open <https://console.firebase.google.com> and sign in with **the Google account they gave you**. If it asks
       them to accept terms, accept. There's nothing else to do there.
